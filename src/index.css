@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: "Libre Baskerville", Georgia, "Times New Roman", serif;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f4f5f2; }
+
+@utility workspace-dark {
+  background-color: #1b2026;
+  color: #dfe3e8;
+}
