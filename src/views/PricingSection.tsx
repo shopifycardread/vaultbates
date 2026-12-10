@@ -1,4 +1,5 @@
-import { checkoutUrl, TIERS } from '../components/pricing';
+import { TIERS } from '../components/pricing';
+import { checkoutUrl } from '../components/checkout';
 
 /**
  * Landing pricing table — 3 columns (Free / Pro / Firm) reusing the same

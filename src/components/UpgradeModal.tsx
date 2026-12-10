@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { checkoutUrl, TIERS, type Tier } from './pricing';
+import { checkoutUrl } from './checkout';
+import { TIERS, type Tier } from './pricing';
 
 export type UpgradeReason =
   | 'multi-file'

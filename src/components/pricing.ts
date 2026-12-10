@@ -86,10 +86,3 @@ export const TIERS: Tier[] = [
     accent: 'brass',
   },
 ];
-
-/** Set VITE_CHECKOUT_URL to the Lemon Squeezy / Polar checkout.
- *  shortcut: no base URL yet — the link degrades to /checkout until it is. */
-export function checkoutUrl(tierId: string): string {
-  const base = import.meta.env.VITE_CHECKOUT_URL ?? '/checkout';
-  return tierId === 'free' ? base : `${base}?tier=${tierId}`;
-}
