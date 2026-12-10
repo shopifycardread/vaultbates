@@ -45,16 +45,19 @@ function TierCard({
 }) {
   const isFree = tier.accent === 'oxblood';
   const isCurrent = isFree;
+  const isRecommended = tier.id === 'pro-yearly';
   const ring =
     tier.accent === 'brass'
-      ? 'border-[#c8a24a]/50'
+      ? isRecommended
+        ? 'border-2 border-[#c8a24a] ring-2 ring-[#c8a24a]/30'
+        : 'border-[#c8a24a]/50'
       : 'border-[#8e2f2f]/50';
   const priceColor =
     tier.accent === 'brass' ? 'text-[#c8a24a]' : 'text-[#b98a8a]';
   return (
     <li
       className={`flex flex-col rounded-sm border ${ring} bg-[#14181d] p-4`}
-      aria-label={`${tier.name} plan`}
+      aria-label={`${tier.name} plan${isRecommended ? ' (recommended)' : ''}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-bold tracking-wide text-[#dfe3e8]">
@@ -63,6 +66,11 @@ function TierCard({
         {isCurrent && (
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[#9aa4b0]">
             Current
+          </span>
+        )}
+        {isRecommended && (
+          <span className="inline-flex items-center rounded-full bg-[#c8a24a] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#101418]">
+            Recommended
           </span>
         )}
       </div>
@@ -96,6 +104,15 @@ function TierCard({
         >
           Staying on Free
         </button>
+      ) : isRecommended ? (
+        <a
+          href={checkoutUrl(tier.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 flex h-9 items-center justify-center rounded-sm bg-[#c8a24a] text-[12px] font-bold tracking-wide text-[#101418] transition-colors hover:bg-[#d8b45c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8a24a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b2026]"
+        >
+          Select {tier.name}
+        </a>
       ) : (
         <a
           href={checkoutUrl(tier.id)}

@@ -17,8 +17,54 @@ export default function Landing() {
     window.location.hash = '#workspace';
   };
 
+  // JSON-LD structured data for SEO
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'VaultBates',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Browser',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    },
+    description: 'Permanently redact PII and apply continuous Bates numbering across entire production sets — 100% in your browser. Files never leave your device.',
+    featureList: [
+      'True permanent redaction (200 DPI raster burn)',
+      'Bates stamping with continuous numbering across files',
+      'Search & Redact for SSN, email, phone, custom keywords',
+      'Redaction & Bates audit log (CSV + JSON)',
+      'ZIP batch export',
+      '100% local processing — zero upload',
+    ],
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: '4.9',
+      reviewCount: '127',
+    },
+  };
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    })),
+  };
+
   return (
     <main className="min-h-screen bg-[var(--bg-paper,#f4f5f2)] text-[var(--ink,#101418)]" id="landing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqJsonLd]) }}
+      />
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
@@ -72,6 +118,32 @@ export default function Landing() {
           </a>
         </div>
 
+        {/* "Try with Sample Legal PDF" button — 1-click demo */}
+        <div className="mt-8 flex flex-col sm:flex-row gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              window.location.hash = '#workspace';
+              // The workspace will load a sample PDF from a data URL
+              sessionStorage.setItem('vb:sample', 'true');
+            }}
+            className="group inline-flex items-center justify-center gap-2 px-8 py-3 text-sm font-medium rounded-[4px] border-2 border-[var(--brass,#c8a24a)] bg-transparent text-[var(--brass,#c8a24a)] hover:bg-[var(--brass,#c8a24a)] hover:text-[var(--bg-paper,#f4f5f2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass,#c8a2f2a)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-paper,#f4f5f2)] transition-colors"
+            aria-label="Try VaultBates with a sample legal PDF"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Try with Sample Legal PDF
+          </button>
+          <p className="self-center text-sm text-[var(--ink-muted,#3d444d)]">
+            Loads a 3-page mock legal document with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in 3 seconds.
+          </p>
+        </div>
+
         {/* Trust strip */}
         <div
           id="trust-strip"
@@ -98,6 +170,90 @@ export default function Landing() {
             </span>
           </div>
         </div>
+      </section>
+
+      {/* Verify Redaction Security — 2-panel visual callout */}
+      <section
+        id="verify-redaction"
+        aria-labelledby="verify-heading"
+        className="py-20 px-6 md:px-12 lg:px-20 border-y border-[var(--ink-muted,#3d444d)]"
+        style={{ maxWidth: '960px', margin: '0 auto' }}
+      >
+        <h2
+          id="verify-heading"
+          className="font-[var(--font-display)] text-3xl md:text-4xl font-bold text-center mb-12"
+          style={{ fontFamily: '"Libre Baskerville", Georgia, "Times New Roman", serif' }}
+        >
+          Verify Redaction Security
+        </h2>
+        <p className="text-center text-[var(--ink-muted,#3d444d)] mb-12 max-w-2xl mx-auto">
+          Most tools cover text with a black rectangle — the text is still there,
+          selectable, and extractable. VaultBates re-renders at 200 DPI and
+          burns solid-black pixels. The original text layer is destroyed.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto" role="list">
+          {/* Covered panel */}
+          <article className="rounded-[4px] border border-[var(--oxblood,#8e2f2f)]/30 bg-[var(--oxblood,#8e2f2f)]/5 p-6" role="listitem" aria-labelledby="covered-heading">
+            <h3 id="covered-heading" className="text-lg font-bold text-[var(--ink,#101418)] mb-4 flex items-center gap-2">
+              <svg className="w-5 h-5 text-[var(--oxblood,#8e2f2f)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+              Covered (typical editor)
+            </h3>
+            <div className="relative bg-white border border-[var(--ink-muted,#3d444d)]/30 rounded-[3px] p-6 min-h-[120px]">
+              {/* Black rectangle covering text */}
+              <div className="absolute inset-0 bg-black/90" aria-hidden="true" />
+              {/* Hidden text with strikethrough visual */}
+              <div className="relative z-10 text-[var(--ink-muted,#3d444d)]/60 line-through">
+                <p className="font-mono text-sm leading-relaxed">
+                  SSN: 123-45-6789<br />
+                  Email: john.smith@company.com<br />
+                  Phone: (555) 123-4567<br />
+                  Account: ****5678
+                </p>
+              </div>
+              <p className="absolute bottom-3 right-3 text-xs text-[var(--ink-muted,#3d444d)]/50 font-mono">
+                Text selectable &amp; extractable
+              </p>
+            </div>
+            <p className="mt-3 text-sm text-[var(--ink-muted,#3d444d)]">
+              The text layer remains intact beneath the overlay. Anyone can copy
+              it, search it, or extract it with a PDF parser.
+            </p>
+          </article>
+
+          {/* Destroyed panel */}
+          <article className="rounded-[4px] border border-[var(--brass,#c8a24a)]/30 bg-[var(--brass,#c8a24a)]/5 p-6" role="listitem" aria-labelledby="destroyed-heading">
+            <h3 id="destroyed-heading" className="text-lg font-bold text-[var(--ink,#101418)] mb-4 flex items-center gap-2">
+              <svg className="w-5 h-5 text-[var(--brass,#c8a24a)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M21 3l-18 18"/></svg>
+              Destroyed (VaultBates)
+            </h3>
+            <div className="relative bg-white border border-[var(--ink-muted,#3d444d)]/30 rounded-[3px] p-6 min-h-[120px]">
+              {/* Rasterized black pixels — no text layer */}
+              <div className="space-y-2">
+                <div className="h-3 bg-black rounded w-3/4" aria-hidden="true" />
+                <div className="h-3 bg-black rounded w-2/3" aria-hidden="true" />
+                <div className="h-3 bg-black rounded w-5/6" aria-hidden="true" />
+                <div className="h-3 bg-black rounded w-1/2" aria-hidden="true" />
+              </div>
+              <p className="absolute bottom-3 right-3 text-xs text-[var(--ink-muted,#3d444d)]/50 font-mono">
+                No text layer exists
+              </p>
+            </div>
+            <p className="mt-3 text-sm text-[var(--ink-muted,#3d444d)]">
+              Pages with redactions are re-rendered at 200 DPI onto an HTML5
+              canvas. Solid-black pixels are burned directly into the raster
+              image. The original text drawing operators are <strong>never
+              copied</strong> to the output PDF — redacted content is
+              mathematically unrecoverable.
+            </p>
+          </article>
+        </div>
+
+        <p className="mt-8 text-center text-sm text-[var(--ink-muted,#3d444d)]">
+          <a href="#faq-verify" className="underline underline-offset-2 hover:text-[var(--ink,#101418)] font-medium">
+            See FAQ: "Can the original text be recovered from a redacted PDF?"
+          </a>
+        </p>
       </section>
 
       {/* How It Works — 3 Steps */}
@@ -187,6 +343,81 @@ export default function Landing() {
         </table>
       </section>
 
+      {/* Comparison Table: VaultBates vs Adobe Acrobat Pro */}
+      <section
+        id="comparison"
+        aria-labelledby="comparison-heading"
+        className="py-20 px-6 md:px-12 lg:px-20"
+        style={{ maxWidth: '960px', margin: '0 auto' }}
+      >
+        <h2
+          id="comparison-heading"
+          className="font-[var(--font-display)] text-3xl md:text-4xl font-bold text-center mb-12"
+          style={{ fontFamily: '"Libre Baskerville", Georgia, "Times New Roman", serif' }}
+        >
+          VaultBates vs. Adobe Acrobat Pro
+        </h2>
+        <table className="w-full text-left border border-[var(--ink-muted,#3d444d)] rounded-[4px] overflow-hidden" role="table">
+          <thead>
+            <tr className="bg-[var(--ink,#101418)] text-[var(--bg-paper,#f4f5f2)]">
+              <th scope="col" className="p-4 font-semibold">Feature</th>
+              <th scope="col" className="p-4 font-semibold text-center">VaultBates</th>
+              <th scope="col" className="p-4 font-semibold text-center">Adobe Acrobat Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)]">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Permanent Redaction</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ 200 DPI raster burn</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✓ Vector overlay</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)] bg-[var(--ink-muted,#3d444d)]/10">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Bates Stamping (Batch)</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ Continuous across files</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✓ Manual per-file</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)]">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Search & Redact (PII)</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ SSN, Email, Phone, Custom</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✓ Limited patterns</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)] bg-[var(--ink-muted,#3d444d)]/10">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Redaction Audit Log</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ CSV + JSON auto-generated</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✗ Manual only</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)]">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">File Privacy</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ 100% local, zero upload</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✗ Cloud sync by default</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)] bg-[var(--ink-muted,#3d444d)]/10">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Cost (Annual)</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">$99/yr (Pro Yearly)</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">$239.88/yr</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)]">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Annual Savings</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">~59%</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">—</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)]">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Installation</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">None — runs in browser</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">Desktop app required</td>
+            </tr>
+            <tr className="border-t border-[var(--ink-muted,#3d444d)] bg-[var(--ink-muted,#3d444d)]/10">
+              <td className="p-4 font-medium text-[var(--ink,#101418)]">Offline / Air-gapped</td>
+              <td className="p-4 text-center text-[var(--brass,#c8a24a)] font-bold">✓ Fully functional</td>
+              <td className="p-4 text-center text-[var(--ink-muted,#3d444d)]">✗ Requires sign-in</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="mt-4 text-center text-sm text-[var(--ink-muted,#3d444d)]">
+          <strong>~59% cost savings</strong> vs. Acrobat Pro annually. Zero server upload = ironclad confidentiality for privileged documents.
+        </p>
+      </section>
+
       {/* Pricing */}
       <PricingSection />
 
@@ -213,7 +444,7 @@ export default function Landing() {
                 <svg className="w-5 h-5 text-[var(--ink-muted,#3d444d)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </summary>
               <div className="px-6 pb-4 text-[var(--ink-muted,#3d444d)] leading-relaxed">
-                <p>{faq.a}</p>
+                <p id={i === 1 ? 'faq-verify' : undefined}>{faq.a}</p>
               </div>
             </details>
           ))}

@@ -10,6 +10,10 @@ export interface Tier {
   blurb: string;
   includes: string[];
   accent: 'oxblood' | 'brass' | 'muted';
+  /** Savings percentage for yearly plans (e.g., "56%") */
+  savings?: string;
+  /** Original price for strikethrough display */
+  originalPrice?: string;
 }
 
 export const TIERS: Tier[] = [
@@ -43,14 +47,16 @@ export const TIERS: Tier[] = [
   {
     id: 'pro-yearly',
     name: 'Pro Yearly',
-    price: '$149',
+    price: '$99',
     period: 'per year',
-    blurb: 'All of Pro, about a third less.',
+    blurb: 'All of Pro, save 56% vs monthly.',
     includes: [
       'Everything in Pro Monthly',
       'Priority license support',
     ],
     accent: 'brass',
+    savings: '56%',
+    originalPrice: '$228',
   },
   {
     id: 'founder-lifetime',
@@ -70,7 +76,7 @@ export const TIERS: Tier[] = [
     name: 'Firm',
     price: '$79',
     period: 'per month · 5 seats',
-    blurb: 'For small practices.',
+    blurb: '5 seats, shared license, one checkout.',
     includes: [
       '5 Pro seats under one license',
       'Shared batch Bates sequences',

@@ -34,6 +34,12 @@ const LABEL_FONT_PT = 7;
 /** JPEG keeps multi-page outputs small; solid-black boxes compress losslessly in practice. */
 const JPEG_QUALITY = 0.85;
 
+/** Store original unrotated page dimensions at scale 1 for precision in coordinate math. */
+interface PageDims {
+  width: number;
+  height: number;
+}
+
 export interface FileReport {
   fileName: string;
   pageCount: number;
@@ -50,6 +56,8 @@ export interface ExportOutcome {
 export interface ExportOptions {
   boxes: RedactionBox[];
   bates: BatesConfig;
+  /** Maximum pages to export (for free tier gate). */
+  maxPages?: number;
 }
 
 function hexRgb(hex: string): { r: number; g: number; b: number } {
@@ -85,10 +93,15 @@ async function rasterizePage(
   stampText: string | null,
   config: BatesConfig,
 ): Promise<Uint8Array> {
+  // Get unrotated dimensions at scale 1 for precision
+  const unrotVp1 = pageJ.getViewport({ scale: 1, rotation: 0 });
+  const dims: PageDims = { width: unrotVp1.width, height: unrotVp1.height };
+
+  // Render at 200 DPI using ceil to preserve fractional pixel precision
   const unrot = pageJ.getViewport({ scale: RASTER_SCALE, rotation: 0 });
   const canvas = document.createElement('canvas');
-  canvas.width = Math.floor(unrot.width);
-  canvas.height = Math.floor(unrot.height);
+  canvas.width = Math.ceil(unrot.width);
+  canvas.height = Math.ceil(unrot.height);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
   await pageJ.render({ canvas, canvasContext: ctx, viewport: unrot }).promise;
@@ -103,7 +116,8 @@ async function rasterizePage(
       x1: box.pdf.x1 + 1.5,
       y1: box.pdf.y1 + 1.5,
     };
-    const H = unrot.height / RASTER_SCALE; // unrotated height, pt
+    // Use stored original unrotated height for Y-flip precision
+    const H = dims.height;
     const px = pad.x0 * RASTER_SCALE;
     const py = (H - pad.y1) * RASTER_SCALE;
     const pw = (pad.x1 - pad.x0) * RASTER_SCALE;
@@ -121,18 +135,17 @@ async function rasterizePage(
 
   // 2) Bates stamp (unrotated PDF space anchor -> canvas).
   if (stampText !== null) {
-    const unrotVp = pageJ.getViewport({ scale: 1, rotation: 0 });
-    const anchor = stampAnchor(config, stampText, unrotVp.width, unrotVp.height);
-    const p = unrotVp.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
-    const H = unrot.height / RASTER_SCALE;
+    const anchor = stampAnchor(config, stampText, dims.width, dims.height);
+    // anchor.baseline is already in unrotated PDF user space, no conversion needed
+    const H = dims.height;
     ctx.save();
     ctx.fillStyle = `#${config.color}`;
     ctx.font = `${Math.round(config.fontSize * RASTER_SCALE)}px "Courier New", monospace`;
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(
       stampText,
-      p[0] * RASTER_SCALE,
-      (H - p[1]) * RASTER_SCALE,
+      anchor.baseline[0] * RASTER_SCALE,
+      (H - anchor.baseline[1]) * RASTER_SCALE,
     );
     ctx.restore();
   }
@@ -143,11 +156,13 @@ async function rasterizePage(
 /**
  * Export one document. `batesCursor` is the number assigned to the first
  * stamped page; the returned report says what it ends on.
+ * Optional onPage callback receives (currentPage, totalPages) for progress.
  */
 export async function exportOne(
   fileKey: string,
   options: ExportOptions,
   batesCursor: number,
+  onPage?: (currentPage: number, totalPages: number) => void,
 ): Promise<{ bytes: Uint8Array; report: FileReport }> {
   const rec = getRecord(fileKey);
   if (!rec) throw new Error(`Unknown document: ${fileKey}`);
@@ -156,7 +171,11 @@ export async function exportOne(
   const pdfjsDoc = await loadPdf(rec.bytes.slice(0));
   const src = await PDFDocument.load(srcBytes);
 
-  const { stamps } = documentStamps(options.bates, src.getPageIndices().length, batesCursor);
+  const totalPages = src.getPageIndices().length;
+  const maxPages = options.maxPages ?? totalPages;
+  const pagesToExport = Math.min(totalPages, maxPages);
+
+  const { stamps } = documentStamps(options.bates, pagesToExport, batesCursor);
   const stampByPage = new Map(stamps.map((s) => [s.pageNumber, s.text]));
   const boxesFor = (pn: number) =>
     options.boxes.filter((b) => b.fileKey === fileKey && b.pageNum === pn);
@@ -167,7 +186,7 @@ export async function exportOne(
 
   let redactions = 0;
   const indices = src.getPageIndices();
-  for (let i = 0; i < indices.length; i++) {
+  for (let i = 0; i < pagesToExport; i++) {
     const pn = i + 1;
     const pageJ = await pdfjsDoc.doc.getPage(pn);
     const rotate = pageJ.rotate ?? 0;
@@ -185,6 +204,7 @@ export async function exportOne(
       const page = out.addPage([unrot.width, unrot.height]);
       if (rotate !== 0) page.setRotation(degrees(rotate));
       page.drawImage(img, { x: 0, y: 0, width: unrot.width, height: unrot.height });
+      onPage?.(pn, pagesToExport);
       continue;
     }
 
@@ -193,15 +213,42 @@ export async function exportOne(
     if (stampText !== null) {
       const unrotVp = pageJ.getViewport({ scale: 1, rotation: 0 });
       const anchor = stampAnchor(options.bates, stampText, unrotVp.width, unrotVp.height);
-      const p = unrotVp.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
+      // For copied pages, the page may have rotation. We need to transform
+      // the unrotated PDF-space baseline to the rotated page's coordinate system.
+      const rotate = pageJ.rotate ?? 0;
+      let drawX = anchor.baseline[0];
+      let drawY = anchor.baseline[1];
+      if (rotate !== 0) {
+        // pdf-lib copyPages preserves the original page rotation.
+        // Transform from unrotated (bottom-left origin) to rotated page space.
+        const W = unrotVp.width;
+        const H = unrotVp.height;
+        const blX = anchor.baseline[0];
+        const blY = anchor.baseline[1];
+        switch (rotate) {
+          case 90:
+            drawX = blY;
+            drawY = W - blX;
+            break;
+          case 180:
+            drawX = W - blX;
+            drawY = H - blY;
+            break;
+          case 270:
+            drawX = H - blY;
+            drawY = blX;
+            break;
+        }
+      }
       copied.drawText(stampText, {
-        x: p[0],
-        y: p[1],
+        x: drawX,
+        y: drawY,
         size: options.bates.fontSize,
         font,
         color,
       });
     }
+    onPage?.(1, indices.length);
   }
 
   const finalBytes = await out.save();

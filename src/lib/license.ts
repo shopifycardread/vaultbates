@@ -221,10 +221,11 @@ export function isPro(): boolean {
 /** Free-tier export gate: which upgrade reason blocks this batch, or null. */
 export function exportGate(
   files: readonly { pageCount: number }[],
+  options?: { maxPages?: number }
 ): UpgradeDetail | null {
   if (isPro()) return null;
   if (files.length > 1) return { reason: 'multi-file' };
-  const bad = files.find((f) => f.pageCount > 5);
+  const bad = files.find((f) => f.pageCount > (options?.maxPages ?? 5));
   return bad ? { reason: 'page-limit', pageCount: bad.pageCount } : null;
 }
 

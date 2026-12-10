@@ -47,6 +47,9 @@ export function documentStamps(
  * given rendered size. `anchor` is the point-space position the text is
  * aligned from; we return the top-left corner of the text box so the canvas
  * / pdf-lib text draw can place it.
+ *
+ * Returns coordinates in UNROTATED PDF user space (bottom-left origin, points).
+ * Caller must handle rotation if the output PDF page is rotated.
  */
 export function stampAnchor(
   config: BatesConfig,
@@ -66,16 +69,20 @@ export function stampAnchor(
     x = (pageW - textW) / 2;
   else x = pageW - config.marginX - textW;
 
-  // y in point-space top-left origin.
-  let yTop: number;
+  // y in point-space bottom-left origin (PDF user space).
+  // For bottom- positions, baseline is marginY from bottom edge.
+  // For top- positions, baseline is pageH - marginY - fontSize*0.8 from bottom edge.
+  let baselineY: number;
   if (config.position === 'bottom-right' || config.position === 'bottom-left' || config.position === 'bottom-center')
-    yTop = pageH - config.marginY - fontSize;
-  else yTop = config.marginY;
+    baselineY = config.marginY;
+  else
+    baselineY = pageH - config.marginY - fontSize * 0.8;
 
+  // Return baseline in PDF user space (bottom-left origin)
   return {
     x,
-    y: yTop,
-    baseline: [x, yTop + fontSize * 0.8], // pdf-lib draws from the baseline
+    y: baselineY + fontSize * 0.8, // top-left corner for reference
+    baseline: [x, baselineY], // baseline in PDF user space
   };
 }
 

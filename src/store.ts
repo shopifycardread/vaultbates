@@ -10,7 +10,9 @@ type Action =
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'bates/set'; bates: AppState['bates'] }
-  | { type: 'cursor/set'; n: number };
+  | { type: 'cursor/set'; n: number }
+  | { type: 'boxes/undo' }
+  | { type: 'boxes/redo' };
 
 function reducer(state: AppState, a: Action): AppState {
   switch (a.type) {
@@ -63,6 +65,26 @@ function reducer(state: AppState, a: Action): AppState {
       };
     }
     case 'redo': {
+      if (state.future.length === 0) return state;
+      const next = state.future[0];
+      return {
+        ...state,
+        future: state.future.slice(1),
+        past: [...state.past, state.boxes],
+        boxes: next,
+      };
+    }
+    case 'boxes/undo': {
+      if (state.past.length === 0) return state;
+      const prev = state.past[state.past.length - 1];
+      return {
+        ...state,
+        past: state.past.slice(0, -1),
+        future: [state.boxes, ...state.future],
+        boxes: prev,
+      };
+    }
+    case 'boxes/redo': {
       if (state.future.length === 0) return state;
       const next = state.future[0];
       return {

@@ -125,8 +125,8 @@ export default function WorkspaceTopBar({
           type="button"
           className={btn}
           disabled={state.past.length === 0}
-          onClick={() => dispatch({ type: 'undo' })}
-          title="Undo"
+          onClick={() => dispatch({ type: 'boxes/undo' })}
+          title="Undo (Ctrl+Z)"
         >
           Undo
         </button>
@@ -134,8 +134,8 @@ export default function WorkspaceTopBar({
           type="button"
           className={btn}
           disabled={state.future.length === 0}
-          onClick={() => dispatch({ type: 'redo' })}
-          title="Redo"
+          onClick={() => dispatch({ type: 'boxes/redo' })}
+          title="Redo (Ctrl+Shift+Z)"
         >
           Redo
         </button>

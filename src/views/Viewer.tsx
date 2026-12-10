@@ -93,6 +93,11 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
 
   useEffect(() => {
     const key = fileRef.current?.fileKey;
+    // Clean up previous doc
+    if (ownedDoc) {
+      const { destroyDoc } = require('../lib/pdfDoc');
+      destroyDoc(ownedDoc.doc).catch(() => {});
+    }
     setOwnedDoc(null);
     setInfo(null);
     if (!key) return;
@@ -111,6 +116,12 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
     })();
     return () => {
       cancelled = true;
+      if (ownedDoc) {
+        // Dynamic import for cleanup - use void to suppress warning
+        void import('../lib/pdfDoc').then(({ destroyDoc }) => {
+          destroyDoc(ownedDoc.doc).catch(() => {});
+        });
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file?.fileKey]);
@@ -238,10 +249,26 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
   }, []);
 
   // Space = temporary pan; Delete/Backspace = remove selection; Escape cancels.
+  // Undo/Redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z
+  // Page navigation: ArrowLeft/ArrowRight
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+
+      // Undo/Redo
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        if (e.shiftKey) {
+          // Redo
+          window.dispatchEvent(new CustomEvent('vb:redo'));
+        } else {
+          // Undo
+          window.dispatchEvent(new CustomEvent('vb:undo'));
+        }
+        e.preventDefault();
+        return;
+      }
+
       if (e.code === 'Space') {
         if (t && t.tagName === 'BUTTON') (t as HTMLButtonElement).blur(); // stop space-clicking buttons
         if (!e.repeat) {
@@ -250,8 +277,6 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
         }
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedRef.current) {
         e.preventDefault();
-        // The vb:delete-box listener below performs the boxes/set; this
-        // event is also fired by the right panel's delete buttons.
         window.dispatchEvent(
           new CustomEvent('vb:delete-box', { detail: { id: selectedRef.current } }),
         );
@@ -259,6 +284,16 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
         dragRef.current = null;
         setLiveDrag(null);
         setSelected(null);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        // Page navigation
+        e.preventDefault();
+        const file = fileRef.current;
+        if (!file) return;
+        const current = pageNumRef.current;
+        const next = e.key === 'ArrowLeft' ? Math.max(1, current - 1) : Math.min(file.pageCount, current + 1);
+        if (next !== current) {
+          dispatch({ type: 'navigate', page: next });
+        }
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -270,7 +305,7 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, []);
+  }, [dispatch]);
 
   const localPoint = (e: { clientX: number; clientY: number }) => {
     const r = wrapRef.current!.getBoundingClientRect();
@@ -278,6 +313,11 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const nativeEvent = e.nativeEvent;
+    const isRealPointer = nativeEvent instanceof PointerEvent;
+    const isPrimaryPointer = isRealPointer && nativeEvent.isPrimary === true && ['mouse', 'touch', 'pen'].includes(nativeEvent.pointerType);
+    const target = e.currentTarget as HTMLElement | null;
+
     if (e.button === 1 || spaceRef.current || toolRef.current === 'pan') {
       e.preventDefault();
       dragRef.current = {
@@ -288,14 +328,32 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
         py: panRef.current.y,
       };
       setPanning(true);
-      wrapRef.current?.setPointerCapture(e.pointerId);
+      if (isPrimaryPointer && target) {
+        try {
+          const pid = nativeEvent.pointerId;
+          if (typeof pid === 'number') {
+            target.setPointerCapture(pid);
+          }
+        } catch {
+          // Ignore: simulated mouse events don't support pointer capture
+        }
+      }
       return;
     }
     if (e.button === 0 && toolRef.current === 'redact' && infoRef.current) {
       const p = localPoint(e);
       dragRef.current = { kind: 'draw', x0: p.x, y0: p.y, x: p.x, y: p.y };
       setLiveDrag({ x0: p.x, y0: p.y, x1: p.x, y1: p.y });
-      wrapRef.current?.setPointerCapture(e.pointerId);
+      if (isPrimaryPointer && target) {
+        try {
+          const pid = nativeEvent.pointerId;
+          if (typeof pid === 'number') {
+            target.setPointerCapture(pid);
+          }
+        } catch {
+          // Ignore: simulated mouse events don't support pointer capture
+        }
+      }
     }
   };
 
@@ -312,10 +370,26 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
     }
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const nativeEvent = e.nativeEvent;
+    const isRealPointer = nativeEvent instanceof PointerEvent;
+    const isPrimaryPointer = isRealPointer && nativeEvent.isPrimary === true && ['mouse', 'touch', 'pen'].includes(nativeEvent.pointerType);
+    const target = e.currentTarget as HTMLElement | null;
+
     const d = dragRef.current;
     dragRef.current = null;
     setPanning(false);
+    // Release pointer capture if we had it
+    if (isPrimaryPointer && target) {
+      try {
+        const pid = nativeEvent.pointerId;
+        if (typeof pid === 'number' && target.hasPointerCapture?.(pid)) {
+          target.releasePointerCapture(pid);
+        }
+      } catch {
+        // Ignore: simulated mouse events don't support pointer capture
+      }
+    }
     if (!d || d.kind !== 'draw') return;
     setLiveDrag(null);
     const infoNow = infoRef.current;

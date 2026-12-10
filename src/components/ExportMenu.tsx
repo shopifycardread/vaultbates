@@ -2,25 +2,24 @@ import { useCallback, useState } from 'react';
 import { useVault } from '../store';
 import { can, exportGate } from '../lib/license';
 import { runExport, downloadBlob, downloadLog } from '../lib/zipExporter';
-import type { ExportProgress } from '../lib/zipExporter';
 import type { UpgradeDetail } from './UpgradeModal';
 
 interface ExportMenuProps {
   className?: string;
-  onProgress?: (progress: ExportProgress) => void;
+  onProgress?: (current: number, total: number) => void;
 }
 
 /**
  * Export button + quick log download for the workspace top bar.
  * Single file -> "PDF"; batch -> "ZIP". Progress mirrors what the export
- * pipeline reports (file by file). All downloads are local Blobs.
+ * pipeline reports (page by page). All downloads are local Blobs.
  */
 export function ExportMenu({ className = '', onProgress }: ExportMenuProps) {
   const { state } = useVault();
   const { files } = state;
 
   const [isExporting, setIsExporting] = useState(false);
-  const [progress, setProgress] = useState<ExportProgress | null>(null);
+  const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const isBatch = files.length > 1;
@@ -38,16 +37,14 @@ export function ExportMenu({ className = '', onProgress }: ExportMenuProps) {
     setIsExporting(true);
     setError(null);
     try {
-      const result = await runExport(state, (p) => {
-        setProgress(p);
-        onProgress?.(p);
+      const result = await runExport(state, (current, total) => {
+        setProgress({ current, total });
+        onProgress?.(current, total);
       });
       for (const { name, blob } of result.files) downloadBlob(blob, name);
-      setProgress((prev) => (prev ? { ...prev, stage: 'complete' } : null));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Export failed';
       setError(message);
-      setProgress((prev) => (prev ? { ...prev, stage: 'error', error: message } : null));
     } finally {
       setIsExporting(false);
       setTimeout(() => {
@@ -80,13 +77,7 @@ export function ExportMenu({ className = '', onProgress }: ExportMenuProps) {
 
   let progressText = '';
   if (progress && isExporting) {
-    if (progress.stage === 'flattening') {
-      progressText = `Flattening ${progress.currentFile} (${progress.fileIndex + 1} of ${progress.totalFiles})…`;
-    } else if (progress.stage === 'zipping') {
-      progressText = `Packing ZIP (${progress.totalFiles} file${progress.totalFiles !== 1 ? 's' : ''})…`;
-    } else if (progress.stage === 'downloading') {
-      progressText = 'Preparing download…';
-    }
+    progressText = `Exporting… ${progress.current} / ${progress.total} pages`;
   }
 
   return (
