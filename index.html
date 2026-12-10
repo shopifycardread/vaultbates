@@ -10,16 +10,20 @@
     <title>VaultBates — Private PDF Redactor &amp; Bates Stamper, 100% in your browser</title>
     <meta
       name="description"
-      content="VaultBates is a privacy-first PDF redaction and Bates stamping tool that runs 100% in your browser. Redact PII permanently and stamp continuous Bates numbers for litigation and discovery — files never leave your device."
+      content="VaultBates is a privacy-first PDF redaction and Bates stamping tool that runs 100% in your browser. Permanently redact PII and stamp continuous Bates numbers for litigation holds, discovery productions, and HR files — files never leave your device."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0f1c3f" />
+    <meta
+      name="keywords"
+      content="client-side PDF redaction, PDF Bates stamping, permanent redaction tool, Bates number generator, discovery production software, litigation hold redaction, local PDF editor"
+    />
     <link rel="canonical" href="https://vaultbates.app/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VaultBates" />
-    <meta property="og:title" content="VaultBates — Private PDF Redactor & Bates Stamper" />
+    <meta property="og:title" content="VaultBates — Private PDF Redactor &amp; Bates Stamper" />
     <meta
       property="og:description"
       content="Permanently redact PII and stamp continuous Bates numbers in the browser. No uploads, no servers, no AI — your documents never leave your device."
@@ -27,13 +31,118 @@
     <meta property="og:url" content="https://vaultbates.app/" />
 
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="VaultBates — Private PDF Redactor & Bates Stamper" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="VaultBates — Private PDF Redactor &amp; Bates Stamper" />
     <meta
       name="twitter:description"
       content="Permanently redact PII and stamp continuous Bates numbers in the browser. No uploads, no servers, no AI."
     />
+
+    <!-- Wordmark font (serif), loaded for the landing; preconnects keep it fast -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+
+    <!-- Structured data: software entity -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "VaultBates",
+        "url": "https://vaultbates.app/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web Browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        "description": "VaultBates is a 100% client-side PDF redaction and Bates stamping tool. Documents are read, redacted, stamped, and exported entirely inside the browser; no file is ever uploaded to a server.",
+        "featureList": [
+          "True permanent redaction: redacted pages are re-rendered at 200 DPI and the original text layer is destroyed, so redacted content cannot be recovered",
+          "Bates stamping with continuous numbering across a batch of PDFs, configurable prefix, padding, position, and cover-page skip",
+          "Search & Redact for SSN, email, phone number, and custom keywords across every page using in-browser text extraction",
+          "Redaction & Bates log exported as CSV or JSON alongside the produced PDFs",
+          "ZIP batch export of multiple redacted files in one download"
+        ]
+      }
+    </script>
+
+    <!-- Structured data: FAQ (mirrors the landing FAQ answers) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my data sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. VaultBates runs entirely in your browser using in-browser PDF libraries. Your PDFs are read from the local file system, processed in memory, and written back to your downloads folder. No network requests are made during any operation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the original text be recovered from a redacted PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. When a page contains redaction boxes, VaultBates re-renders that page at 200 DPI onto an HTML5 canvas, burns solid-black pixels (and optional white reason labels) directly into the raster image, and embeds only that flattened image into the output PDF. The original text drawing operators are never copied, so redacted content is mathematically unrecoverable."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is Bates numbering?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bates numbering is a method of sequentially labeling pages in legal productions (e.g., CASE-000001, CASE-000002). VaultBates applies continuous numbering across all PDFs in your batch queue, with configurable prefix, zero-padding, suffix, position, font size, margins, color, and an option to skip the first page (cover letter)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on encrypted PDFs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. If you drop a password-protected PDF, VaultBates prompts for the password once, decrypts it in memory, and processes it normally. The password is never stored or transmitted."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is this different from Adobe Acrobat redaction?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Adobe Acrobat requires a paid license, runs locally but is a heavy desktop application, and its redaction workflow is built around a general-purpose PDF editor. VaultBates is a focused, zero-cost, zero-install web tool that does one thing — permanent redaction and Bates stamping — with a workflow optimized for litigation holds, discovery production, and HR personnel files. It also produces a machine-readable redaction log that Acrobat does not generate by default."
+            }
+          }
+        ]
+      }
+    </script>
+
+    <!-- Structured data: breadcrumbs -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "VaultBates",
+            "item": "https://vaultbates.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Workspace",
+            "item": "https://vaultbates.app/#workspace"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

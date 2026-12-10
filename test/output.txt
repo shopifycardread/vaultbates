@@ -1,0 +1,9 @@
+Warning: Please use the `legacy` build in Node.js environments.
+=== VaultBates E2E Redaction Test ===
+
+Creating test PDFs...
+Contract A created: 1682 bytes
+Contract B created: 1016 bytes
+Registered documents: Contract A.pdf#1 Contract B.pdf#2
+Test failed with error: Error: Setting up fake worker failed: "No "GlobalWorkerOptions.workerSrc" specified.".
+    at <anonymous> (C:\Users\1237a\Client-Side PDF Redactor & Bates Stamper\node_modules\pdfjs-dist\build\pdf.mjs:17150:31)

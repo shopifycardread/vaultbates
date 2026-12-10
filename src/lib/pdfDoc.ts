@@ -34,7 +34,6 @@ export async function loadPdf(
   const data = new Uint8Array(buffer);
   const task = pdfjsLib.getDocument({
     data,
-    isEvalSupported: false,
     ...(password ? { password } : {}),
   });
   const doc = await task.promise;
@@ -49,7 +48,14 @@ export function getPage(
   return doc.getPage(pageNum);
 }
 
-import type { TextItem as PdfTextItem } from 'pdfjs-dist';
+// Structural subset of pdfjs TextItem (not re-exported from the v6 main entry).
+interface PdfTextItem {
+  str?: string;
+  transform?: number[];
+  width?: number;
+  height?: number;
+  hasEOL?: boolean;
+}
 
 export interface TextItem {
   str: string;
@@ -119,5 +125,6 @@ export async function extractText(
 }
 
 export function destroyDoc(doc: pdfjs.PDFDocumentProxy): Promise<void> {
-  return doc.destroy();
+  // v6 dropped destroy() from PDFDocumentProxy; cleanup() releases pages.
+  return doc.cleanup() as Promise<void>;
 }

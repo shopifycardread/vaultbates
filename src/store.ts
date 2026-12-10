@@ -1,6 +1,6 @@
-import { useReducer } from 'react';
-import type { AppState, AppStatePatch, RedactionBox } from '../types';
-import { initialState } from '../types';
+import { useCallback, useSyncExternalStore } from 'react';
+import type { AppState, AppStatePatch, RedactionBox } from './types';
+import { initialState } from './types';
 
 type Action =
   | { type: 'files/add'; docs: AppState['files'] }
@@ -25,6 +25,7 @@ function reducer(state: AppState, a: Action): AppState {
     case 'files/remove': {
       if (a.fileIndex < 0 || a.fileIndex >= state.files.length)
         return state;
+      const removedKey = state.files[a.fileIndex].fileKey;
       const files = state.files.filter((_, i) => i !== a.fileIndex);
       const currentFile =
         a.fileIndex < state.currentFile
@@ -32,7 +33,11 @@ function reducer(state: AppState, a: Action): AppState {
           : a.fileIndex === state.currentFile
             ? Math.min(a.fileIndex, files.length - 1)
             : state.currentFile;
-      return { ...state, files, currentFile };
+      // Filter out boxes, past, future that reference the removed fileKey
+      const boxes = state.boxes.filter((b) => b.fileKey !== removedKey);
+      const past = state.past.map((arr) => arr.filter((b) => b.fileKey !== removedKey));
+      const future = state.future.map((arr) => arr.filter((b) => b.fileKey !== removedKey));
+      return { ...state, files, currentFile, boxes, past, future };
     }
     case 'navigate':
       return {
@@ -76,9 +81,39 @@ function reducer(state: AppState, a: Action): AppState {
   }
 }
 
+// Single shared store: views communicate through window events, so every
+// useVault() caller must see the same state. useReducer-per-component gave
+// each view an isolated copy (loaded files never reached the other panes).
+let vaultState: AppState = initialState();
+const vaultListeners = new Set<() => void>();
+
+export function dispatch(action: Action): void {
+  const next = reducer(vaultState, action);
+  if (next !== vaultState) {
+    vaultState = next;
+    vaultListeners.forEach((l) => l());
+  }
+}
+
+export function getVaultState(): AppState {
+  return vaultState;
+}
+
+function subscribe(fn: () => void): () => void {
+  vaultListeners.add(fn);
+  return () => {
+    vaultListeners.delete(fn);
+  };
+}
+
 export function useVault() {
-  const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  return { state, dispatch };
+  const state = useSyncExternalStore(
+    subscribe,
+    getVaultState,
+    getVaultState,
+  );
+  const dispatchCb = useCallback((a: Action) => dispatch(a), []);
+  return { state, dispatch: dispatchCb };
 }
 
 export type Vault = ReturnType<typeof useVault>;

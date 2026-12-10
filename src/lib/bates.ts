@@ -9,16 +9,6 @@ export interface ResolvedBates {
   number: number;
 }
 
-/** Continuous Bates number across the batch queue. */
-export function nextBatesNumber(
-  config: BatesConfig,
-  cursor: number,
-): number {
-  // cursor is the next value to assign; first physical page is number 1
-  // unless skipFirstPage (cover letter is not stamped).
-  return cursor;
-}
-
 export function stampTextFor(
   config: BatesConfig,
   number: number,

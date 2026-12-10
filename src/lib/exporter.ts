@@ -3,12 +3,10 @@ import {
   StandardFonts,
   rgb,
   degrees,
-  type PDFPage,
 } from 'pdf-lib';
 import type * as pdfjs from 'pdfjs-dist';
 import { getRecord } from './docCache';
 import { loadPdf } from './pdfDoc';
-import { refViewport } from './redact';
 import { documentStamps, stampAnchor } from './bates';
 import type { RedactionBox, BatesConfig } from '../types';
 
@@ -93,7 +91,7 @@ async function rasterizePage(
   canvas.height = Math.floor(unrot.height);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
-  await pageJ.render({ canvasContext: ctx, viewport: unrot }).promise;
+  await pageJ.render({ canvas, canvasContext: ctx, viewport: unrot }).promise;
 
   // 1) Redaction boxes: padBox output is already unrotated PDF space, so
   // multiply by RASTER_SCALE and flip y for the canvas (top-left origin).
@@ -121,11 +119,11 @@ async function rasterizePage(
   }
   ctx.restore();
 
-  // 2) Bates stamp (view-space anchor -> unrotated PDF space -> canvas).
+  // 2) Bates stamp (unrotated PDF space anchor -> canvas).
   if (stampText !== null) {
-    const ref = refViewport(pageJ); // scale 1, rotated view
-    const anchor = stampAnchor(config, stampText, ref.width, ref.height);
-    const p = ref.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
+    const unrotVp = pageJ.getViewport({ scale: 1, rotation: 0 });
+    const anchor = stampAnchor(config, stampText, unrotVp.width, unrotVp.height);
+    const p = unrotVp.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
     const H = unrot.height / RASTER_SCALE;
     ctx.save();
     ctx.fillStyle = `#${config.color}`;
@@ -171,7 +169,7 @@ export async function exportOne(
   const indices = src.getPageIndices();
   for (let i = 0; i < indices.length; i++) {
     const pn = i + 1;
-    const pageJ = await pdfjsDoc.getPage(pn);
+    const pageJ = await pdfjsDoc.doc.getPage(pn);
     const rotate = pageJ.rotate ?? 0;
     const unrot = pageJ.getViewport({ scale: 1, rotation: 0 });
     const pageBoxes = boxesFor(pn);
@@ -193,9 +191,9 @@ export async function exportOne(
     const [copied] = await out.copyPages(src, [i]);
     out.addPage(copied);
     if (stampText !== null) {
-      const ref = refViewport(pageJ);
-      const anchor = stampAnchor(options.bates, stampText, ref.width, ref.height);
-      const p = ref.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
+      const unrotVp = pageJ.getViewport({ scale: 1, rotation: 0 });
+      const anchor = stampAnchor(options.bates, stampText, unrotVp.width, unrotVp.height);
+      const p = unrotVp.convertToPdfPoint(anchor.baseline[0], anchor.baseline[1]);
       copied.drawText(stampText, {
         x: p[0],
         y: p[1],
@@ -244,15 +242,14 @@ export async function exportBatch(
 
 export function logToCsv(log: FileReport[]): string {
   const head = 'file,pages,redactions,bates_start,bates_end\n';
+  function esc(v: string | number | null | undefined): string {
+    const s = String(v ?? '');
+    // Always quote; double any embedded quotes
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
   const rows = log
     .map((l) =>
-      [
-        `"${l.fileName.replace(/"/g, '""')}"`,
-        l.pageCount,
-        l.redactions,
-        l.batesStart ?? '',
-        l.batesEnd ?? '',
-      ].join(','),
+      [esc(l.fileName), esc(l.pageCount), esc(l.redactions), esc(l.batesStart ?? ''), esc(l.batesEnd ?? '')].join(','),
     )
     .join('\n');
   return head + rows + '\n';
