@@ -140,7 +140,7 @@ export default function Landing() {
             Try with Sample Legal PDF
           </button>
           <p className="self-center text-sm text-[var(--ink-muted,#3d444d)]">
-            Loads a 3-page mock legal document with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in 3 seconds.
+            Loads a 6-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in 3 seconds.
           </p>
         </div>
 
