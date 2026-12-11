@@ -9,8 +9,8 @@
 // silently break checkout. Change these constants if the links rotate.
 export const CHECKOUT_URLS = {
   annual: 'https://buy.polar.sh/polar_cl_qsmXSaw0fmH8Ns7r9sUWLmSqYO9jpQeYhrOrk0bKce1',
-  monthly: 'https://buy.polar.sh/polar_cl_vKKntGzW7fKyuvdB7599Va1w2XsQDorZBtS8M3UvlcS',
-  firm: 'https://buy.polar.sh/polar_cl_wtSrUnltuF0vmrjajjyefYulw11CKcFOkYeM91dosmt',
+  monthly: 'https://buy.polar.sh/polar_cl_Zt7wyBVrROcoxvDZ6wcv45ji2cmxjZ978vWkk2tLx6w',
+  firm: 'https://buy.polar.sh/polar_cl_d9bsJ3fRvkvacZrJlr5oyOQpvh06onv9FxYmN4YhBGB',
 } as const;
 
 /** Per-tier resolved URLs. founder-lifetime and free share the annual link. */
