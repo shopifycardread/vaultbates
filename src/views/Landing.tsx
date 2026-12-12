@@ -526,7 +526,7 @@ export default function Landing() {
                 </svg>
               </summary>
               <div className="px-6 pb-4 text-[var(--ink-muted,#3d444d)] leading-relaxed">
-                <p id={i === 1 ? 'faq-verify' : undefined}>{faq.a}</p>
+                <p>{faq.a}</p>
               </div>
             </details>
           ))}

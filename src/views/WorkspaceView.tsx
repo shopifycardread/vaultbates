@@ -263,7 +263,7 @@ export default function WorkspaceView() {
         <>
           {/* 3-step flow & description (pointer-events-none so drag events pass through) */}
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 p-8">
-            <div className="w-full max-w-3xl">
+            <div className="w-full max-w-3xl mb-16">
               <ol className="grid grid-cols-1 md:grid-cols-3 gap-6" role="list">
                 <li className="relative">
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">1</div>

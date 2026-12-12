@@ -486,10 +486,12 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <canvas
-          ref={canvasRef}
-          className="block bg-white shadow-[0_2px_18px_rgba(0,0,0,0.5)]"
-        />
+        {info && (
+          <canvas
+            ref={canvasRef}
+            className="block bg-white shadow-[0_2px_18px_rgba(0,0,0,0.5)]"
+          />
+        )}
         {info && file && (
           <ViewerOverlay
             page={info.page}
@@ -501,7 +503,7 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
         )}
       </div>
       <span className="pointer-events-none absolute bottom-3 right-4 text-[11px] font-mono text-[#9aa4b0]">
-        {Math.round(zoom * 100)}% · Page {pageNum} / {file?.pageCount ?? 0}
+        {Math.round(zoom * 100)}% · Page {file ? pageNum : 0} / {file?.pageCount ?? 0}
       </span>
       {!file && (
         <span className="absolute inset-0 flex items-center justify-center text-sm text-[#9aa4b0]">
