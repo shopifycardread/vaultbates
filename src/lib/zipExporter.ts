@@ -163,7 +163,7 @@ async function createFreeTierNoticePage(
   drawText('• Firm 5-Seat Pack — $79/month', margin + 20, y, 13);
   y -= 30;
 
-  drawText('Visit vaultbates.app to upgrade. License validation sends only the key — never your PDFs.', margin, y, 12, font, rgb(0.3, 0.3, 0.3));
+  drawText('Visit vaultbates.pages.dev to upgrade. License validation sends only the key — never your PDFs.', margin, y, 12, font, rgb(0.3, 0.3, 0.3));
 
   return new Uint8Array(await pdf.save());
 }
