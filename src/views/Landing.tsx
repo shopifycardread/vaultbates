@@ -298,7 +298,17 @@ export default function Landing() {
         </div>
 
         <p className="mt-8 text-center text-sm text-[var(--ink-muted,#3d444d)]">
-          <a href="#faq-verify" className="underline underline-offset-2 hover:text-[var(--ink,#101418)] font-medium">
+          <a
+            href="#faq-verify"
+            id="faq-verify-link"
+            className="underline underline-offset-2 hover:text-[var(--ink,#101418)] font-medium"
+            onClick={(e) => {
+              e.preventDefault();
+              const faq = document.getElementById('faq-verify');
+              if (faq) (faq as HTMLDetailsElement).open = true;
+              faq?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }}
+          >
             See FAQ: "Can the original text be recovered from a redacted PDF?"
           </a>
         </p>

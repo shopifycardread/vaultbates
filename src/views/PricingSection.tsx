@@ -83,12 +83,22 @@ export default function PricingSection() {
           </p>
           <p className="mt-1 text-xs text-[var(--ink-muted,#3d444d)]">{proAnnual.blurb}</p>
           <ul className="mt-4 flex-1 space-y-2 text-[13px] leading-snug text-[var(--ink-muted,#3d444d)]">
-            {proAnnual.includes.map((line) => (
-              <li key={line} className="flex gap-2">
-                <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
-                {line}
-              </li>
-            ))}
+            <li className="flex gap-2">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
+              Unlimited files and pages
+            </li>
+            <li className="flex gap-2">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
+              Multi-PDF batch queues with continuous Bates numbering
+            </li>
+            <li className="flex gap-2">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
+              Search &amp; Redact SSNs, emails, phone numbers, custom keywords
+            </li>
+            <li className="flex gap-2">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
+              CSV/JSON Redaction &amp; Bates audit logs
+            </li>
           </ul>
           <div className="mt-4 flex flex-col gap-2 text-center text-[11px] text-[var(--ink-muted,#3d444d)]">
             <span className={defaultBadge}>
