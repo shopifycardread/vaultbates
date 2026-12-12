@@ -260,38 +260,43 @@ export default function WorkspaceView() {
       )}
 
       {state.files.length === 0 && dragDepth === 0 && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 p-8">
-          {/* 3-step flow */}
-          <div className="w-full max-w-3xl">
-            <ol className="grid grid-cols-1 md:grid-cols-3 gap-6" role="list">
-              <li className="relative">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">1</div>
-                <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
-                  <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Drop or try sample</h3>
-                  <p className="text-xs text-[#9aa4b0] leading-relaxed">Drag PDFs anywhere, click Open, or use the sample button below. Encrypted files prompt for password.</p>
-                </div>
-              </li>
-              <li className="relative">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">2</div>
-                <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
-                  <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Draw or Search-Redact</h3>
-                  <p className="text-xs text-[#9aa4b0] leading-relaxed">Click-drag redaction boxes, or use Search &amp; Redact to auto-find SSNs, emails, phones, or keywords. Configure Bates stamping in the right panel.</p>
-                </div>
-              </li>
-              <li className="relative">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">3</div>
-                <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
-                  <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Export PDF/ZIP + log</h3>
-                  <p className="text-xs text-[#9aa4b0] leading-relaxed">Flattened 200 DPI PDF with permanently burned redactions. CSV/JSON redaction log included. Multi-file batches download as ZIP.</p>
-                </div>
-              </li>
-            </ol>
+        <>
+          {/* 3-step flow & description (pointer-events-none so drag events pass through) */}
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 p-8">
+            <div className="w-full max-w-3xl">
+              <ol className="grid grid-cols-1 md:grid-cols-3 gap-6" role="list">
+                <li className="relative">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">1</div>
+                  <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
+                    <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Drop or try sample</h3>
+                    <p className="text-xs text-[#9aa4b0] leading-relaxed">Drag PDFs anywhere, click Open, or use the sample button below. Encrypted files prompt for password.</p>
+                  </div>
+                </li>
+                <li className="relative">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">2</div>
+                  <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
+                    <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Draw or Search-Redact</h3>
+                    <p className="text-xs text-[#9aa4b0] leading-relaxed">Click-drag redaction boxes, or use Search &amp; Redact to auto-find SSNs, emails, phones, or keywords. Configure Bates stamping in the right panel.</p>
+                  </div>
+                </li>
+                <li className="relative">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-10 rounded-[4px] bg-[var(--oxblood,#8e2f2f)] text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">3</div>
+                  <div className="pt-8 bg-[#1b2026]/80 border border-[#3a424c] rounded-[4px] p-5 text-center">
+                    <h3 className="font-medium text-sm text-[#dfe3e8] mb-2">Export PDF/ZIP + log</h3>
+                    <p className="text-xs text-[#9aa4b0] leading-relaxed">Flattened 200 DPI PDF with permanently burned redactions. CSV/JSON redaction log included. Multi-file batches download as ZIP.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <p className="text-xs text-[#9aa4b0]/70 text-center max-w-md">
+              Loads a 5-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in seconds.
+            </p>
           </div>
-          {/* Sample button front and center */}
+          {/* Sample button — NOT inside pointer-events-none, so clicks work reliably */}
           <button
             type="button"
             onClick={loadSamplePdf}
-            className="pointer-events-auto inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-[4px] border-2 border-[var(--brass,#c8a24a)] bg-transparent text-[var(--brass,#c8a24a)] hover:bg-[var(--brass,#c8a24a)] hover:text-[var(--workspace-bg,#1b2026)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass,#c8a24a)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--workspace-bg,#1b2026)] transition-colors"
+            className="absolute left-1/2 -translate-x-1/2 bottom-20 z-20 inline-flex items-center gap-2 px-6 py-3 text-base font-medium rounded-[4px] border-2 border-[var(--brass,#c8a24a)] bg-transparent text-[var(--brass,#c8a24a)] hover:bg-[var(--brass,#c8a24a)] hover:text-[var(--workspace-bg,#1b2026)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass,#c8a24a)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--workspace-bg,#1b2026)] transition-colors"
             aria-label="Try VaultBates with a sample legal PDF"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -303,10 +308,7 @@ export default function WorkspaceView() {
             </svg>
             Try with Sample Legal PDF
           </button>
-          <p className="text-xs text-[#9aa4b0]/70 text-center max-w-md">
-            Loads a 5-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in seconds.
-          </p>
-        </div>
+        </>
       )}
     </div>
   );
