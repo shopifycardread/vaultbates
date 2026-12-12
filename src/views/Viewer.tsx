@@ -507,7 +507,6 @@ export default function Viewer({ doc, apiRef }: ViewerProps) {
       </span>
       {!file && (
         <span className="absolute inset-0 flex items-center justify-center text-sm text-[#9aa4b0]">
-          No document loaded — drop a PDF to begin
         </span>
       )}
     </div>
