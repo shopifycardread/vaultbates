@@ -39,11 +39,6 @@ export default function Landing() {
       'ZIP batch export',
       '100% local processing — zero upload',
     ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '127',
-    },
   };
 
   const faqJsonLd = {
