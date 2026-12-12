@@ -236,7 +236,10 @@ export default function UpgradeModal({ detail, onClose }: UpgradeModalProps) {
           <button
             type="button"
             className="mt-2 block text-center text-[11px] font-medium text-[#9aa4b0] underline underline-offset-2 transition-colors hover:text-[#dfe3e8]"
-            onClick={() => window.dispatchEvent(new CustomEvent('vb:request-license'))}
+            onClick={() => {
+              onClose();
+              window.dispatchEvent(new CustomEvent('vb:request-license'));
+            }}
           >
             Already have a license key? Activate
           </button>
