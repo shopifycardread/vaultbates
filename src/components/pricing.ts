@@ -21,7 +21,7 @@ export const TIERS: Tier[] = [
     id: 'free',
     name: 'Free',
     price: '$0',
-    blurb: 'The current plan.',
+    blurb: 'For quick one-off redactions.',
     includes: [
       'One document at a time',
       'Up to 5 pages per document',
@@ -46,7 +46,7 @@ export const TIERS: Tier[] = [
   },
   {
     id: 'pro-yearly',
-    name: 'Pro Yearly',
+    name: 'Pro Annual',
     price: '$99',
     period: 'per year',
     blurb: 'All of Pro, save 56% vs monthly.',
@@ -57,19 +57,6 @@ export const TIERS: Tier[] = [
     accent: 'brass',
     savings: '56%',
     originalPrice: '$228',
-  },
-  {
-    id: 'founder-lifetime',
-    name: 'Founder Lifetime',
-    price: '$299',
-    period: 'once',
-    blurb: 'Pay once, run forever.',
-    includes: [
-      'Everything in Pro Monthly',
-      'Perpetual license, one seat',
-      'All future Pro updates',
-    ],
-    accent: 'brass',
   },
   {
     id: 'firm-5',

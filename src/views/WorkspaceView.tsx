@@ -106,8 +106,8 @@ export default function WorkspaceView() {
         fileKey,
         fileIndex: stateRef.current.files.length,
         fileName: 'sample-legal-production.pdf',
-        pageCount: 6,
-        pages: [1, 2, 3, 4, 5, 6],
+        pageCount: 5,
+        pages: [1, 2, 3, 4, 5],
       }],
     });
   };
@@ -304,7 +304,7 @@ export default function WorkspaceView() {
             Try with Sample Legal PDF
           </button>
           <p className="text-xs text-[#9aa4b0]/70 text-center max-w-md">
-            Loads a 6-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in seconds.
+            Loads a 5-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in seconds.
           </p>
         </div>
       )}

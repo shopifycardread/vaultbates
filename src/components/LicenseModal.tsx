@@ -139,9 +139,16 @@ export default function LicenseModal({
                 {busy ? 'Validating…' : 'Activate'}
               </button>
               <p className="mt-3 text-center text-[11px] leading-relaxed text-[#9aa4b0]">
-                Validation sends the key string only — never your PDFs,
+                Validation sends the license key string only — never your PDFs,
                 filenames, or document metadata.
               </p>
+              <button
+                type="button"
+                className="mx-auto mt-2 block text-[11px] font-medium text-[#9aa4b0] underline underline-offset-2 transition-colors hover:text-[#dfe3e8]"
+                onClick={() => window.dispatchEvent(new CustomEvent('vb:request-upgrade'))}
+              >
+                Need a license? View plans
+              </button>
               {isPro && (
                 <button
                   type="button"

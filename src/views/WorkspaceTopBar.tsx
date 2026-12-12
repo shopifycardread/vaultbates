@@ -5,6 +5,8 @@ import { downloadLog } from '../lib/zipExporter';
 import LicenseBadge from '../components/LicenseBadge';
 import UpgradeModal, { type UpgradeDetail } from '../components/UpgradeModal';
 import LicenseModal from '../components/LicenseModal';
+import PrivacyModal from '../components/PrivacyModal';
+import TermsModal from '../components/TermsModal';
 
 interface WorkspaceTopBarProps {
   /** Open-file-browse handler (the drop overlay's button); optional. */
@@ -35,6 +37,8 @@ export default function WorkspaceTopBar({
   const [zoomPct, setZoomPct] = useState(100);
   const [upgrade, setUpgrade] = useState<UpgradeDetail | null>(null);
   const [licenseOpen, setLicenseOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   useEffect(() => {
     const onZoom = (e: Event) => {
@@ -45,12 +49,18 @@ export default function WorkspaceTopBar({
     const onUpgrade = (e: Event) =>
       setUpgrade((e as CustomEvent<UpgradeDetail>).detail ?? { reason: 'page-limit' });
     const onLicense = () => setLicenseOpen(true);
+    const onPrivacy = () => setPrivacyOpen(true);
+    const onTerms = () => setTermsOpen(true);
     window.addEventListener('vb:request-upgrade', onUpgrade);
     window.addEventListener('vb:request-license', onLicense);
+    window.addEventListener('vb:request-privacy', onPrivacy);
+    window.addEventListener('vb:request-terms', onTerms);
     return () => {
       window.removeEventListener('vb:zoom-change', onZoom);
       window.removeEventListener('vb:request-upgrade', onUpgrade);
       window.removeEventListener('vb:request-license', onLicense);
+      window.removeEventListener('vb:request-privacy', onPrivacy);
+      window.removeEventListener('vb:request-terms', onTerms);
     };
   }, []);
 
@@ -190,7 +200,15 @@ export default function WorkspaceTopBar({
     {upgrade && (
       <UpgradeModal detail={upgrade} onClose={() => setUpgrade(null)} />
     )}
-    {licenseOpen && <LicenseModal onClose={() => setLicenseOpen(false)} />}
+    {licenseOpen && (
+      <LicenseModal onClose={() => setLicenseOpen(false)} />
+    )}
+    {privacyOpen && (
+      <PrivacyModal onClose={() => setPrivacyOpen(false)} />
+    )}
+    {termsOpen && (
+      <TermsModal onClose={() => setTermsOpen(false)} />
+    )}
     </>
   );
 }

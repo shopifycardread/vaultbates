@@ -65,6 +65,54 @@ export default function Landing() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqJsonLd]) }}
       />
+      {/* Top Navigation Bar */}
+      <nav
+        className="fixed top-0 left-0 right-0 z-40 border-b border-[var(--ink-muted,#3d444d)]/30 bg-[var(--bg-paper,#f4f5f2)]/95 backdrop-blur-sm"
+        role="navigation"
+        aria-label="Main navigation"
+      >
+        <div
+          className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between"
+          style={{ maxWidth: '800px' }}
+        >
+          <a
+            href="#"
+            className="font-bold tracking-tight text-[var(--ink,#101418)]"
+            style={{ fontFamily: '"Libre Baskerville", Georgia, "Times New Roman", serif' }}
+            aria-label="VaultBates home"
+          >
+            VaultBates
+          </a>
+          <div className="flex items-center gap-6">
+            <a
+              href="#pricing"
+              className="text-sm font-medium text-[var(--ink-muted,#3d444d)] hover:text-[var(--ink,#101418)] transition-colors"
+            >
+              Pricing
+            </a>
+            <a
+              href="#faq"
+              className="text-sm font-medium text-[var(--ink-muted,#3d444d)] hover:text-[var(--ink,#101418)] transition-colors"
+            >
+              FAQ
+            </a>
+            <a
+              href="#workspace"
+              className="text-sm font-medium text-[var(--ink-muted,#3d444d)] hover:text-[var(--ink,#101418)] transition-colors"
+            >
+              Open App
+            </a>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('vb:request-license'))}
+              className="text-sm font-medium text-[var(--ink-muted,#3d444d)] hover:text-[var(--brass,#c8a24a)] transition-colors"
+            >
+              Activate License
+            </button>
+          </div>
+        </div>
+      </nav>
+
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
@@ -127,7 +175,7 @@ export default function Landing() {
               // The workspace will load a sample PDF from a data URL
               sessionStorage.setItem('vb:sample', 'true');
             }}
-            className="group inline-flex items-center justify-center gap-2 px-8 py-3 text-sm font-medium rounded-[4px] border-2 border-[var(--brass,#c8a24a)] bg-transparent text-[var(--brass,#c8a24a)] hover:bg-[var(--brass,#c8a24a)] hover:text-[var(--bg-paper,#f4f5f2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass,#c8a2f2a)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-paper,#f4f5f2)] transition-colors"
+            className="group inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium rounded-[4px] border-2 border-[var(--brass,#c8a24a)] bg-transparent text-[var(--brass,#c8a24a)] hover:bg-[var(--brass,#c8a24a)] hover:text-[var(--bg-paper,#f4f5f2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass,#c8a2f2a)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-paper,#f4f5f2)] transition-colors whitespace-nowrap"
             aria-label="Try VaultBates with a sample legal PDF"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -140,7 +188,7 @@ export default function Landing() {
             Try with Sample Legal PDF
           </button>
           <p className="self-center text-sm text-[var(--ink-muted,#3d444d)]">
-            Loads a 6-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in 3 seconds.
+            Loads a 5-page mock legal production with SSNs, emails, and phone numbers pre-filled. Test redaction and Bates stamping in 3 seconds.
           </p>
         </div>
 
@@ -224,7 +272,7 @@ export default function Landing() {
           {/* Destroyed panel */}
           <article className="rounded-[4px] border border-[var(--brass,#c8a24a)]/30 bg-[var(--brass,#c8a24a)]/5 p-6" role="listitem" aria-labelledby="destroyed-heading">
             <h3 id="destroyed-heading" className="text-lg font-bold text-[var(--ink,#101418)] mb-4 flex items-center gap-2">
-              <svg className="w-5 h-5 text-[var(--brass,#c8a24a)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M21 3l-18 18"/></svg>
+              <svg className="w-5 h-5 text-[var(--brass,#c8a24a)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9 12l2 2 4-4"/></svg>
               Destroyed (VaultBates)
             </h3>
             <div className="relative bg-white border border-[var(--ink-muted,#3d444d)]/30 rounded-[3px] p-6 min-h-[120px]">
@@ -329,7 +377,7 @@ export default function Landing() {
             </tr>
             <tr className="border-b border-[var(--ink-muted,#3d444d)]">
               <td className="py-4 font-medium text-[var(--ink,#101418)]">Search & Redact</td>
-              <td className="py-4 text-[var(--ink-muted,#3d444d)]">Built-in patterns for SSN (xxx-xx-xxxx), email, phone, plus custom keywords. Auto-creates redaction boxes from pdfjs-dist text-layer coordinates.</td>
+              <td className="py-4 text-[var(--ink-muted,#3d444d)]">Built-in patterns for SSN (xxx-xx-xxxx), email, phone, plus custom keywords. Auto-creates redaction boxes from in-browser text-layer coordinates.</td>
             </tr>
             <tr className="border-b border-[var(--ink-muted,#3d444d)]">
               <td className="py-4 font-medium text-[var(--ink,#101418)]">Redaction & Bates Log</td>
@@ -438,10 +486,34 @@ export default function Landing() {
 
         <dl className="space-y-4">
           {faqs.map((faq, i) => (
-            <details key={i} className="group border border-[var(--ink-muted,#3d444d)] rounded-[4px] overflow-hidden" open={i === 0}>
-              <summary className="flex items-center justify-between px-6 py-4 cursor-pointer list-none font-medium text-[var(--ink,#101418)] hover:bg-[var(--ink-muted,#3d444d)] hover:bg-opacity-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oxblood,#8e2f2f)] focus-visible:ring-inset">
+            <details
+              key={i}
+              className="group border border-[var(--ink-muted,#3d444d)] rounded-[4px] overflow-hidden"
+              open={i === 0}
+              id={i === 1 ? 'faq-verify' : undefined}
+            >
+              <summary
+                className="flex items-center justify-between px-6 py-4 cursor-pointer list-none font-medium text-[var(--ink,#101418)] hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oxblood,#8e2f2f)] focus-visible:ring-inset"
+                onClick={() => {
+                  if (i === 1) {
+                    const el = document.getElementById('faq-verify');
+                    if (el) (el as HTMLDetailsElement).open = true;
+                  }
+                }}
+              >
                 {faq.q}
-                <svg className="w-5 h-5 text-[var(--ink-muted,#3d444d)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <svg
+                  className="w-5 h-5 text-[var(--ink-muted,#3d444d)] transition-transform group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </summary>
               <div className="px-6 pb-4 text-[var(--ink-muted,#3d444d)] leading-relaxed">
                 <p id={i === 1 ? 'faq-verify' : undefined}>{faq.a}</p>
@@ -467,6 +539,30 @@ export default function Landing() {
           VaultBates is not affiliated with Adobe Systems Incorporated. PDF is a
           registered trademark of Adobe.
         </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-[var(--ink-muted,#3d444d)]">
+          <button
+            type="button"
+            className="underline underline-offset-2 hover:text-[var(--ink,#101418)]"
+            onClick={() => window.dispatchEvent(new CustomEvent('vb:request-privacy'))}
+          >
+            Privacy Policy
+          </button>
+          <span aria-hidden="true">|</span>
+          <button
+            type="button"
+            className="underline underline-offset-2 hover:text-[var(--ink,#101418)]"
+            onClick={() => window.dispatchEvent(new CustomEvent('vb:request-terms'))}
+          >
+            Terms of Service
+          </button>
+          <span aria-hidden="true">|</span>
+          <a
+            href="mailto:support@vaultbates.app"
+            className="underline underline-offset-2 hover:text-[var(--ink,#101418)]"
+          >
+            Support
+          </a>
+        </div>
       </footer>
     </main>
   );
@@ -491,6 +587,6 @@ const faqs = [
   },
   {
     q: 'How is this different from Adobe Acrobat redaction?',
-    a: 'Adobe Acrobat requires a paid license, runs locally but is a heavy desktop application, and its redaction workflow is built around a general-purpose PDF editor. VaultBates is a focused, zero-cost, zero-install web tool that does one thing — permanent redaction and Bates stamping — with a workflow optimized for litigation holds, discovery production, and HR personnel files. It also produces a machine-readable redaction log that Acrobat does not generate by default.',
+    a: 'Adobe Acrobat requires a paid license (~$239.88/yr), runs locally but is a heavy desktop application, and its redaction workflow is built around a general-purpose PDF editor. VaultBates is a focused, fraction-of-the-cost web tool that does one thing — permanent redaction and Bates stamping — with a workflow optimized for litigation holds, discovery production, and HR personnel files. It also produces a machine-readable redaction log that Acrobat does not generate by default.',
   },
 ];

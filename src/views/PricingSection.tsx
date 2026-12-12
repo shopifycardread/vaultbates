@@ -5,12 +5,12 @@ import { checkoutUrl } from '../components/checkout';
  * Landing pricing table — 3 columns (Free / Pro / Firm) reusing the same
  * tier data as the UpgradeModal cards, so prices can never drift.
  * Paper background, ink text, brass CTAs.
- * Default selection: Pro Yearly ($99/yr, Save 56%).
+ * Default selection: Pro Annual ($99/yr, Save 56%).
  */
 export default function PricingSection() {
   const free = TIERS[0];
-  const proYearly = TIERS[2];
-  const firm = TIERS[4];
+  const proAnnual = TIERS[2];
+  const firm = TIERS[3];
 
   const cta =
     'flex h-9 w-full items-center justify-center rounded-[4px] bg-[#c8a24a] text-[13px] font-bold tracking-wide text-[#101418] transition-colors hover:bg-[#d8b45c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8a24a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f5f2]';
@@ -64,26 +64,26 @@ export default function PricingSection() {
           </a>
         </article>
 
-        {/* Pro Yearly — DEFAULT */}
+        {/* Pro Annual — DEFAULT */}
         <article
           className="rounded-[4px] border-2 border-[#c8a24a] bg-[#f4f5f2] p-6 flex flex-col ring-2 ring-[#c8a24a]/30"
-          aria-label={`${proYearly.name} plan (recommended)`}
+          aria-label={`${proAnnual.name} plan (recommended)`}
         >
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-lg font-bold text-[var(--ink,#101418)]">{proYearly.name}</h3>
+            <h3 className="text-lg font-bold text-[var(--ink,#101418)]">{proAnnual.name}</h3>
             <span className={defaultBadge}>
               Recommended
             </span>
           </div>
           <p className="mt-1 text-3xl font-bold tabular-nums text-[#c8a24a]">
-            {proYearly.price}
+            {proAnnual.price}
             <span className="ml-1 text-xs font-medium text-[var(--ink-muted,#3d444d)]">
-              {proYearly.period}
+              {proAnnual.period}
             </span>
           </p>
-          <p className="mt-1 text-xs text-[var(--ink-muted,#3d444d)]">{proYearly.blurb}</p>
+          <p className="mt-1 text-xs text-[var(--ink-muted,#3d444d)]">{proAnnual.blurb}</p>
           <ul className="mt-4 flex-1 space-y-2 text-[13px] leading-snug text-[var(--ink-muted,#3d444d)]">
-            {proYearly.includes.map((line) => (
+            {proAnnual.includes.map((line) => (
               <li key={line} className="flex gap-2">
                 <span className="mt-[6px] size-1 shrink-0 rounded-full bg-[#c8a24a]" aria-hidden="true" />
                 {line}
@@ -92,25 +92,17 @@ export default function PricingSection() {
           </ul>
           <div className="mt-4 flex flex-col gap-2 text-center text-[11px] text-[var(--ink-muted,#3d444d)]">
             <span className={defaultBadge}>
-              Save {proYearly.savings} vs monthly
+              Save {proAnnual.savings} vs monthly
             </span>
-            <a
-              href={checkoutUrl(TIERS[3].id)}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-[var(--ink,#101418)]"
-            >
-              Founder Lifetime: {TIERS[3].price}, once
-            </a>
           </div>
           <a
-            href={checkoutUrl(proYearly.id)}
+            href={checkoutUrl(proAnnual.id)}
             target="_blank"
             rel="noreferrer"
             className={`${cta} mt-4`}
-            aria-label={`Choose ${proYearly.name}`}
+            aria-label={`Choose ${proAnnual.name}`}
           >
-            Choose {proYearly.name}
+            Choose {proAnnual.name}
           </a>
         </article>
 

@@ -2,7 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 /**
  * Generate a sample legal PDF for the "Try with Sample Legal PDF" feature.
- * Creates a 6-page mock contract containing SSNs, emails, phones, and other PII.
+ * Creates a 5-page mock contract containing SSNs, emails, phones, and other PII.
  * Returns an ArrayBuffer ready for the normal upload pipeline.
  */
 export async function generateSampleLegalPdf(): Promise<ArrayBuffer> {
@@ -108,23 +108,6 @@ export async function generateSampleLegalPdf(): Promise<ArrayBuffer> {
   drawText(page5, 'Phone: 555.444.3333', margin, y, 16);
   y -= 30;
   drawText(page5, 'AGI: $234,567.00', margin, y, 16);
-
-  // Page 6: Settlement Agreement
-  const page6 = addPage();
-  y = 720;
-  drawText(page6, 'SETTLEMENT AGREEMENT AND RELEASE', margin, y, 24, true);
-  y -= 50;
-  drawText(page6, 'Plaintiff: Sarah Thompson', margin, y, 16);
-  y -= 30;
-  drawText(page6, 'Defendant: Acme Corporation', margin, y, 16);
-  y -= 40;
-  drawText(page6, 'SSN: 888-99-0000', margin, y, 16);
-  y -= 30;
-  drawText(page6, 'Email: s.thompson@lawfirm.com', margin, y, 16);
-  y -= 30;
-  drawText(page6, 'Phone: (800) 555-0199', margin, y, 16);
-  y -= 30;
-  drawText(page6, 'Settlement Amount: $500,000.00', margin, y, 16);
 
   const pdfBytes = await pdfDoc.save();
   // Convert Uint8Array to ArrayBuffer

@@ -230,9 +230,16 @@ export default function UpgradeModal({ detail, onClose }: UpgradeModalProps) {
 
         <footer className="border-t border-[#2c333c] px-5 py-3">
           <p className="text-[11px] leading-relaxed text-[#9aa4b0]">
-            License validation only checks the key string. Zero PDF data,
-            filenames, or document metadata are ever sent anywhere.
+            Validation sends the license key string only — never your PDFs,
+            filenames, or document metadata.
           </p>
+          <button
+            type="button"
+            className="mt-2 block text-center text-[11px] font-medium text-[#9aa4b0] underline underline-offset-2 transition-colors hover:text-[#dfe3e8]"
+            onClick={() => window.dispatchEvent(new CustomEvent('vb:request-license'))}
+          >
+            Already have a license key? Activate
+          </button>
         </footer>
       </div>
     </div>,
