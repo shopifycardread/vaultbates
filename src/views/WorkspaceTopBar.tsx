@@ -3,10 +3,6 @@ import { useVault } from '../store';
 import { can } from '../lib/license';
 import { downloadLog } from '../lib/zipExporter';
 import LicenseBadge from '../components/LicenseBadge';
-import UpgradeModal, { type UpgradeDetail } from '../components/UpgradeModal';
-import LicenseModal from '../components/LicenseModal';
-import PrivacyModal from '../components/PrivacyModal';
-import TermsModal from '../components/TermsModal';
 
 interface WorkspaceTopBarProps {
   /** Open-file-browse handler (the drop overlay's button); optional. */
@@ -26,6 +22,10 @@ interface WorkspaceTopBarProps {
  * (`vb:tool-change`, `vb:zoom-in`, `vb:zoom-out`, `vb:zoom-fit`) and the
  * current zoom comes back as `vb:zoom-change`. Undo/redo are the only
  * direct store writes.
+ *
+ * Modal events (`vb:request-upgrade`, `vb:request-license`, `vb:request-privacy`,
+ * `vb:request-terms`) are handled globally by App.tsx — this component only
+ * dispatches them.
  */
 export default function WorkspaceTopBar({
   onOpenClick,
@@ -35,10 +35,6 @@ export default function WorkspaceTopBar({
   const { state, dispatch } = useVault();
   const [tool, setTool] = useState<'redact' | 'pan'>('redact');
   const [zoomPct, setZoomPct] = useState(100);
-  const [upgrade, setUpgrade] = useState<UpgradeDetail | null>(null);
-  const [licenseOpen, setLicenseOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
 
   useEffect(() => {
     const onZoom = (e: Event) => {
@@ -46,21 +42,8 @@ export default function WorkspaceTopBar({
       if (typeof z === 'number') setZoomPct(Math.round(z * 100));
     };
     window.addEventListener('vb:zoom-change', onZoom);
-    const onUpgrade = (e: Event) =>
-      setUpgrade((e as CustomEvent<UpgradeDetail>).detail ?? { reason: 'page-limit' });
-    const onLicense = () => setLicenseOpen(true);
-    const onPrivacy = () => setPrivacyOpen(true);
-    const onTerms = () => setTermsOpen(true);
-    window.addEventListener('vb:request-upgrade', onUpgrade);
-    window.addEventListener('vb:request-license', onLicense);
-    window.addEventListener('vb:request-privacy', onPrivacy);
-    window.addEventListener('vb:request-terms', onTerms);
     return () => {
       window.removeEventListener('vb:zoom-change', onZoom);
-      window.removeEventListener('vb:request-upgrade', onUpgrade);
-      window.removeEventListener('vb:request-license', onLicense);
-      window.removeEventListener('vb:request-privacy', onPrivacy);
-      window.removeEventListener('vb:request-terms', onTerms);
     };
   }, []);
 
@@ -77,7 +60,6 @@ export default function WorkspaceTopBar({
   const hasFiles = state.files.length > 0;
 
   return (
-    <>
     <header
       className={`flex h-12 shrink-0 items-center gap-2 border-b border-[#2c333c] bg-[#1b2026] px-3 ${className}`}
     >
@@ -170,7 +152,7 @@ export default function WorkspaceTopBar({
             can('audit-log')
               ? downloadLog(state, 'csv')
               : window.dispatchEvent(
-                  new CustomEvent<UpgradeDetail>('vb:request-upgrade', {
+                  new CustomEvent<import('../components/UpgradeModal').UpgradeDetail>('vb:request-upgrade', {
                     detail: { reason: 'audit-log' },
                   }),
                 )
@@ -196,19 +178,5 @@ export default function WorkspaceTopBar({
         </button>
       </div>
     </header>
-
-    {upgrade && (
-      <UpgradeModal detail={upgrade} onClose={() => setUpgrade(null)} />
-    )}
-    {licenseOpen && (
-      <LicenseModal onClose={() => setLicenseOpen(false)} />
-    )}
-    {privacyOpen && (
-      <PrivacyModal onClose={() => setPrivacyOpen(false)} />
-    )}
-    {termsOpen && (
-      <TermsModal onClose={() => setTermsOpen(false)} />
-    )}
-    </>
   );
 }
