@@ -34,15 +34,17 @@ export default function App() {
     // Initial check
     updateView();
 
-    // Listen for hash changes
-    window.addEventListener('hashchange', updateView);
-
     // Global modal handlers
-    const onLicense = () => setLicenseOpen(true);
+    const onLicense = () => {
+      setUpgradeOpen(false);
+      setUpgradeDetail(undefined);
+      setLicenseOpen(true);
+    };
     const onPrivacy = () => setPrivacyOpen(true);
     const onTerms = () => setTermsOpen(true);
     const onUpgrade = (e: Event) => {
       const detail = (e as CustomEvent<UpgradeDetail>).detail;
+      setLicenseOpen(false);
       setUpgradeDetail(detail);
       setUpgradeOpen(true);
     };
