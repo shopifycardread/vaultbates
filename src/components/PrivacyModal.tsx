@@ -122,10 +122,7 @@ export default function PrivacyModal({ onClose }: { onClose: () => void }) {
 
         <footer className="border-t border-[#2c333c] px-5 py-3">
           <p className="text-[11px] leading-relaxed text-[#9aa4b0]">
-            Last updated: December 2026. Questions? Contact{' '}
-            <a href="mailto:support@vaultbates.app" className="underline underline-offset-2 hover:text-[#c8a24a]">
-              support@vaultbates.app
-            </a>
+            Last updated: December 2026. Questions?
           </p>
         </footer>
       </div>

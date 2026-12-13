@@ -17,49 +17,8 @@ export default function Landing() {
     window.location.hash = '#workspace';
   };
 
-  // JSON-LD structured data for SEO
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'VaultBates',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Browser',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-    },
-    description: 'Permanently redact PII and apply continuous Bates numbering across entire production sets — 100% in your browser. Files never leave your device.',
-    featureList: [
-      'True permanent redaction (200 DPI raster burn)',
-      'Bates stamping with continuous numbering across files',
-      'Search & Redact for SSN, email, phone, custom keywords',
-      'Redaction & Bates audit log (CSV + JSON)',
-      'ZIP batch export',
-      '100% local processing — zero upload',
-    ],
-  };
-
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.a,
-      },
-    })),
-  };
-
   return (
     <main className="min-h-screen bg-[var(--bg-paper,#f4f5f2)] text-[var(--ink,#101418)]" id="landing">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqJsonLd]) }}
-      />
       {/* Top Navigation Bar */}
       <nav
         className="fixed top-0 left-0 right-0 z-40 border-b border-[var(--ink-muted,#3d444d)]/30 bg-[var(--bg-paper,#f4f5f2)]/95 backdrop-blur-sm"
@@ -560,13 +519,6 @@ export default function Landing() {
           >
             Terms of Service
           </button>
-          <span aria-hidden="true">|</span>
-          <a
-            href="mailto:support@vaultbates.app"
-            className="underline underline-offset-2 hover:text-[var(--ink,#101418)]"
-          >
-            Support
-          </a>
         </div>
       </footer>
     </main>
