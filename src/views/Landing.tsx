@@ -497,7 +497,16 @@ export default function Landing() {
           No accounts. No telemetry. No cookies. For maximum assurance, open
           VaultBates in an incognito/private tab — the workspace is fully
           functional offline after first load. Source-available under MIT
-          license.
+          license. Built by{' '}
+          <a
+            href="https://github.com/shopifycardread"
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2 hover:text-[var(--ink,#101418)] font-medium"
+          >
+            Ahmed Nayel
+          </a>
+          .
         </p>
         <p className="mt-4 text-xs text-[var(--ink-muted,#3d444d)]">
           VaultBates is not affiliated with Adobe Systems Incorporated. PDF is a

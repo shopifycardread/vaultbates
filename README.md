@@ -1,32 +1,51 @@
-# React + TypeScript + Vite
+# VaultBates
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Permanent, 100% client-side PDF redaction and Bates stamping — in your browser.**
 
-Currently, two official plugins are available:
+🔗 **Live app: https://vaultbates.pages.dev/**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+VaultBates re-renders redacted pages at 200 DPI, burns solid-black boxes into the
+raster, and embeds only the flattened image into the output PDF — so redacted text
+is mathematically unrecoverable, not just covered. Bates numbering runs continuously
+across whole production batches, with a machine-readable CSV/JSON audit log.
 
-## React Compiler
+No servers. No uploads. No AI. Files never leave your device.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the Oxlint configuration
+- **True permanent redaction** — 200 DPI raster burn; original text operators are never copied to the output
+- **Bates stamping** — continuous numbering across a batch; prefix, padding, position, font, color, cover-page skip
+- **Search & Redact** — SSN, email, phone, and custom keyword patterns across every page (Pro)
+- **Audit logs** — per-file CSV + JSON redaction & Bates records (Pro)
+- **Batch ZIP export** — multiple produced PDFs + logs in one download (Pro)
+- **Offline / air-gapped** — fully functional after first load; license re-validation has a 30-day grace window
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Pricing
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+| Tier | Price |
+|------|-------|
+| Free | $0 — one document, up to 5 pages, manual redaction + Bates |
+| Pro Annual | $99/yr (save 56%) — unlimited files & pages, Search & Redact, audit logs |
+| Firm 5-Seat | $79/mo — 5 Pro seats, shared license, one checkout |
+
+## Tech
+
+Vite + React 19 + TypeScript + Tailwind CSS v4, with `pdfjs-dist` (bundled worker,
+no CDN) and `pdf-lib`. The landing page is pre-rendered at build time
+(`scripts/prerender.mjs`) so crawlers get the full HTML with zero client-side-only
+content.
+
+## Development
+
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # tsc + vite build + landing pre-render
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copy `.env.example` to `.env.local` for license-provider settings (Lemon Squeezy or
+Polar). In dev, the key `VAULT-TEST-PRO` unlocks Pro without any network call.
+
+## License
+
+MIT. Built by [Ahmed Nayel](https://github.com/shopifycardread).
